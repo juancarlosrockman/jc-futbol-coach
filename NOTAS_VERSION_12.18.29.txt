@@ -1,0 +1,12 @@
+JC FUTBOL COACH — v12.18.29
+
+CAMBIO: REGLAMENTO DE REPROGRAMACIONES PARA PADRES
+- Se establece un mínimo de 2 horas de anticipación para solicitar una reprogramación.
+- Todas las reprogramaciones deben tratar de realizarse dentro del mismo mes, en un horario previamente coordinado con el coach.
+- Si no hay disponibilidad en la agenda, la clase se pierde.
+- Una clase ya reprogramada no puede volver a reprogramarse.
+- Si el coach cancela por motivos de fuerza mayor, la clase será reprogramada.
+- Se elimina la regla anterior que enviaba la primera reprogramación al mes siguiente y la distinción entre primera y segunda reprogramación.
+- Se actualiza también el texto prellenado de WhatsApp para que coincida con el reglamento vigente.
+
+No se modifican pagos, clases existentes, autenticación, sincronización con Google Calendar ni datos de producción.

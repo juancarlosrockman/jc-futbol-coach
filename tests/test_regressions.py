@@ -117,9 +117,13 @@ def test_parent_rebooking_only_shows_rules_and_whatsapp_no_self_booking():
     assert "return render_template(\"reschedule.html\", current=current, slots=[], coach_mode=False" in route
     assert "c.execute(\"UPDATE classes" not in route
     assert "INSERT INTO coach_notifications" not in route
-    assert "primera reprogramación</b> pasa al <b>mes siguiente" in template
-    assert "A partir de la segunda reprogramación" in template
-    assert "la clase siempre se recupera" in template
+    assert "Todas las reprogramaciones deben tratar de realizarse" in template
+    assert "dentro del mismo mes" in template
+    assert "Si no hay disponibilidad, la clase se pierde" in template
+    assert "Importante:</b> Las reprogramaciones no son automáticas" in template
+    assert "primera reprogramación pasa al mes siguiente" not in route
+    assert "dentro del mismo mes" in route
+    assert "la clase será reprogramada" in template
     assert "no puede volver a reprogramarse" in template
     assert "Coordinar con Coach Juan Carlos por WhatsApp" in template
     assert "Confirmar nueva fecha" not in template
@@ -276,5 +280,18 @@ def test_v1228_availability_recovery_suggestions_use_batched_class_read():
     assert "for st in c.execute(\"SELECT id,student_name,zone FROM students" not in route
 
 
-def test_release_version_is_12_18_28():
-    assert (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip() == "12.18.28"
+def test_release_version_is_12_18_29():
+    assert (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip() == "12.18.29"
+
+
+def test_v1229_parent_reprogramming_policy_matches_current_rules():
+    source = (ROOT / "app.py").read_text(encoding="utf-8")
+    template = (ROOT / "templates" / "reschedule.html").read_text(encoding="utf-8")
+    assert "al menos <b>2 horas de anticipación</b>" in template
+    assert "dentro del mismo mes" in template
+    assert "Si no hay disponibilidad, la clase se pierde" in template
+    assert "no puede volver a reprogramarse" in template
+    assert "fuerza mayor, la clase será reprogramada" in template
+    assert "mes siguiente" not in template
+    assert "primera reprogramación pasa al mes siguiente" not in source
+    assert "dentro del mismo mes" in source

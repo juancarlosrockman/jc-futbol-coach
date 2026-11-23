@@ -2830,7 +2830,7 @@ def reschedule(class_id):
         f"Alumno: {current['student_name']}\n"
         f"Clase programada: {display_date(current['date'])} · {display_time(current['time'])}\n"
         f"Zona: {current.get('student_zone') or 'Por indicar'}\n\n"
-        "Entiendo que la primera reprogramación pasa al mes siguiente y que debo coordinar el horario contigo."
+        "Entiendo que todas las reprogramaciones deben tratar de realizarse dentro del mismo mes, en un horario previamente coordinado contigo y sujeto a disponibilidad."
     )
     c.close()
     whatsapp_url = f"https://wa.me/{COACH_WHATSAPP}?text={quote(message)}"
