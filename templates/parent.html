@@ -1,5 +1,6 @@
 {% extends "layout.html" %}
 {% block content %}
+{% if coach_preview %}<div class="card" style="border:2px solid #0d9488;margin-bottom:12px"><b>👁 Vista real de la cuenta del padre (solo consulta)</b><p class="small">Estás viendo los datos de la cuenta vinculada, sin iniciar sesión como padre ni modificar sus acciones.</p><a class="btn light" href="{{url_for('student_detail',sid=coach_preview_student_id)}}" class="preview-back">← Volver a la ficha del alumno</a></div><style>html.coach-readonly form,html.coach-readonly button,html.coach-readonly a:not(.preview-back),html.coach-readonly .drawer,html.coach-readonly .quick-grid,html.coach-readonly .install-app-btn{display:none!important}.coach-readonly form,.coach-readonly button,.coach-readonly .request-child-link,.coach-readonly .reprogram-link,.coach-readonly .install-app-btn{display:none!important}</style><script>document.documentElement.classList.add('coach-readonly');</script>{% endif %}
 <div class="parent-head">
   <div class="row">
     <button class="icon-btn parent-menu-btn" aria-label="Abrir menú" onclick="document.getElementById('drawer').classList.add('open')"><span class="hamburger-lines"><i></i><i></i><i></i></span></button>

@@ -446,7 +446,7 @@ def init_db():
             SELECT DISTINCT ON (turn) turn,is_full FROM availability_status
             WHERE month <> 'global' ORDER BY turn,month DESC,id DESC
         ) src
-        WHERE NOT EXISTS (SELECT 1 FROM availability_status WHERE month='global')
+        WHERE NOT EXISTS (SELECT 1 FROM availability_status g WHERE g.month='global' AND g.turn=src.turn)
         ON CONFLICT(month,turn) DO NOTHING""")
     c.execute("""CREATE TABLE IF NOT EXISTS login_attempts(
         id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -1569,8 +1569,10 @@ def dashboard():
 def students():
     c = db(); rows = c.execute("""SELECT students.*, users.last_seen_at AS parent_last_seen
         FROM students LEFT JOIN users ON users.id=students.user_id
-        ORDER BY students.status DESC,students.student_name""").fetchall(); c.close()
-    return render_template("students.html", students=rows)
+        ORDER BY students.status DESC,students.student_name""").fetchall()
+    active_count=sum(1 for row in rows if row.get("status") == "active")
+    c.close()
+    return render_template("students.html", students=rows, active_count=active_count)
 
 
 @app.route("/entrenador/alumnos/nuevo", methods=["GET", "POST"])
@@ -1805,6 +1807,29 @@ def edit_student(sid):
                   (user_id,parent_name,parent_whatsapp,student_name,dni,age,request.form["zone"].strip(),request.form["mode"],request.form["place"].strip(),tariff,break_tariff,package_price,request.form["photo_consent"],request.form.get("is_regular")=="yes",sid))
         c.commit(); c.close(); flash("Alumno actualizado correctamente."); return redirect(url_for("student_detail",sid=sid))
     c.close(); return render_template("edit_student.html",s=s)
+
+
+@app.route("/entrenador/alumno/<int:sid>/vista-padre")
+@coach_required
+def coach_parent_view(sid):
+    """Render the actual parent account view in read-only coach preview mode."""
+    c=db()
+    student=c.execute("SELECT user_id FROM students WHERE id=%s",(sid,)).fetchone()
+    if not student:
+        c.close(); flash("Alumno no encontrado."); return redirect(url_for("students"))
+    user_id=student.get("user_id")
+    parent_user=c.execute("SELECT id FROM users WHERE id=%s AND role='parent'",(user_id,)).fetchone() if user_id else None
+    c.close()
+    if not parent_user:
+        flash("Este alumno no tiene una cuenta de padre/madre asociada.")
+        return redirect(url_for("student_detail",sid=sid))
+    saved_role=session.get("role"); saved_user=session.get("user_id")
+    session["role"]="parent"; session["user_id"]=parent_user["id"]; session["coach_parent_preview"]=True; session["coach_preview_student_id"]=sid
+    try:
+        response=parent_home()
+    finally:
+        session["role"]=saved_role; session["user_id"]=saved_user; session.pop("coach_parent_preview",None); session.pop("coach_preview_student_id",None)
+    return response
 
 
 @app.route("/entrenador/alumno/<int:sid>/restablecer-contrasena", methods=["POST"])
@@ -2707,7 +2732,7 @@ def parent_home():
                 already_seen = c.execute("SELECT 1 FROM parent_class_reminders_seen WHERE user_id=%s AND class_id=%s", (user_id, cl["id"])).fetchone()
                 if not already_seen:
                     reminders.append({"class_id": cl["id"], "student_id": student["id"], "student_name": student["student_name"], "date": cl["date"], "time": cl["time"], "place": cl.get("place") or student.get("place") or student.get("zone") or "Por confirmar", "minutes": max(1, int(delta // 60))})
-    c.close(); return render_template("parent.html", children=child_data, reminders=reminders)
+    c.close(); return render_template("parent.html", children=child_data, reminders=reminders, coach_preview=bool(session.get("coach_parent_preview")), coach_preview_student_id=session.get("coach_preview_student_id"))
 
 
 

@@ -1,0 +1,8 @@
+v12.18.30 — Vista real de padre, contador de activos y persistencia de agenda
+
+- Añade desde la ficha del alumno el acceso a “Ver como me ve el padre”, renderizando la misma vista de la cuenta vinculada, con controles de acción ocultos en modo consulta y retorno a la ficha.
+- La lista de alumnos muestra el conteo de registros activos y conserva el listado para inspección individual.
+- Corrige el sembrado/migración de estados globales de agenda llena para que se recuperen por turno incluso si ya existe otro turno global; evita que un estado global parcial impida completar los turnos.
+- No elimina ni desactiva alumnos. No altera datos de producción ni cuentas externas.
+
+Validación limitada a compilación y pruebas locales; no se ha probado contra PostgreSQL de producción ni Render.

@@ -280,8 +280,8 @@ def test_v1228_availability_recovery_suggestions_use_batched_class_read():
     assert "for st in c.execute(\"SELECT id,student_name,zone FROM students" not in route
 
 
-def test_release_version_is_12_18_29():
-    assert (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip() == "12.18.29"
+def test_release_version_is_12_18_30():
+    assert (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip() == "12.18.30"
 
 
 def test_v1229_parent_reprogramming_policy_matches_current_rules():
@@ -295,3 +295,23 @@ def test_v1229_parent_reprogramming_policy_matches_current_rules():
     assert "mes siguiente" not in template
     assert "primera reprogramación pasa al mes siguiente" not in source
     assert "dentro del mismo mes" in source
+
+
+def test_v1230_parent_preview_route_and_readonly_mode():
+    source=(ROOT / "app.py").read_text(encoding="utf-8")
+    template=(ROOT / "templates" / "parent.html").read_text(encoding="utf-8")
+    detail=(ROOT / "templates" / "student_detail.html").read_text(encoding="utf-8")
+    assert '/vista-padre' in source
+    assert 'coach_preview' in source
+    assert 'solo consulta' in template
+    assert 'coach_parent_view' in detail
+
+def test_v1230_students_active_count_is_explicit():
+    source=(ROOT / "app.py").read_text(encoding="utf-8")
+    template=(ROOT / "templates" / "students.html").read_text(encoding="utf-8")
+    assert 'active_count=sum(1 for row in rows if row.get("status") == "active")' in source
+    assert '{{active_count}} alumnos activos' in template
+
+def test_v1230_availability_global_seed_handles_partial_turns():
+    source=(ROOT / "app.py").read_text(encoding="utf-8")
+    assert "g.month='global' AND g.turn=src.turn" in source
